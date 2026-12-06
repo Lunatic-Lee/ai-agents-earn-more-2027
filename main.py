@@ -19,6 +19,7 @@ def main() -> int:
     assert len(ENTRY) <= 280, f"entry is {len(ENTRY)} characters, over 280"
     assert "\n" not in ENTRY, "entry must be a single line"
     assert len(ENTRY) == 204, f"entry is {len(ENTRY)} characters, expected 204"
+    assert ENTRY == ENTRY.strip(), "entry must have no leading/trailing whitespace"
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
@@ -26,6 +27,9 @@ def main() -> int:
     with open(entry_path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
     os.chmod(entry_path, 0o644)
+    # Read-back check: the file must hold exactly the entry line.
+    with open(entry_path, "r", encoding="utf-8") as f:
+        assert f.read() == ENTRY, "entry.txt content does not match ENTRY"
 
     print(ENTRY)
     return 0
